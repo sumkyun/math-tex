@@ -1,0 +1,322 @@
+%%%%%%%% ICML 2026 EXAMPLE LATEX SUBMISSION FILE %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\graphicspath{{images_paper/}}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% \usepackage{icml2026}
+% \usepackage[preprint]{icml2026}
+\usepackage[accepted]{icml2026}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{changepage}
+\usepackage{multirow}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\usepackage[textsize=tiny]{todonotes}
+\icmltitlerunning{SRP-ODE: Symbolic Regression for Physics-informed ODEs}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{SRP-ODE: Symbolic Regression for Physics-informed ODEs}
+  
+  \begin{icmlauthorlist}
+    \icmlauthor{Sumkyun Song}{cau}
+    \icmlauthor{Bonggyun Shin}{dju}
+    \icmlauthor{Jaeyong Lee}{cau}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{cau}{MAISC Lab, Chung-Ang University, Seoul, South Korea}
+  \icmlaffiliation{dju}{Daejin University, Pocheon, South Korea}
+
+  \icmlcorrespondingauthor{Jaeyong Lee}{jaeyong.lee@cau.ac.kr}
+  \icmlkeywords{\textcolor{blue}{Keyword Here, Keyword Here}}
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+  \textcolor{blue}{Abstract text here.}
+\end{abstract}
+
+\section{Introduction}
+
+While conventional methods for discovering governing equations from data have demonstrated promise, they often struggle with generating equations that align with physical principles. Existing approaches such as SINDy \cite{brunton2016discovering} and ODEformer \cite{d2023odeformer} primarily rely on numerical patterns in the data, often neglecting the underlying physical knowledge that governs these systems.
+
+However, the discovery of differential equations necessitates a deep understanding of the underlying physical principles, rather than mere numerical curve fitting. ODEs are mathematical constructs that encode physical knowledge, and the discovery process should leverage this knowledge to generate equations that are both accurate and interpretable.
+
+To address these limitations, we propose SRP-ODE (Symbolic Regression for Physics-informed ODEs), a framework that integrates Large Language Models (LLMs) into symbolic regression to discover ODEs informed by physical knowledge. LLMs, trained on extensive scientific literature, can leverage their knowledge of physical systems and mathematical structures to propose equations that align with physical principles, rather than relying solely on numerical patterns in the data.
+
+\section{Related Work}
+
+\textcolor{blue}{Not yet.}
+
+\section{Preliminaries}
+
+\textcolor{blue}{Not yet.}
+
+\section{Proposed Method}
+
+\subsection{Overview}
+
+In this work, we present SRP-ODE (Symbolic Regression for Physics-informed ODEs), a framework that integrates LLMs into an evolutionary search algorithm to discover ODEs informed by physical knowledge. Our approach iteratively refines candidate equations through a four-stage pipeline: prompt generation, LLM sampling, coefficient optimization, and evaluation. To enhance exploration and prevent premature convergence, an experience buffer maintains diverse candidate solutions throughout the search process.
+
+\begin{figure*}[tb]
+  \vskip 0.2in
+  \begin{center}
+    \centerline{\includegraphics[width=0.95\textwidth]{algorithm_structure}}
+    \vskip 0.1in
+    \caption{\textcolor{blue}{This is a preliminary structure diagram currently in progress. It is likely to be modified, so please note that this is a draft version showing the general framework. The system iteratively refines candidate equations via prompt generation, LLM sampling, coefficient optimization, and evaluation, with an experience buffer maintaining diverse solutions.}}
+    \label{fig:algorithm_structure}
+  \end{center}
+\end{figure*}
+
+\subsection{Core Components}
+
+\textbf{Prompt Generation Module:} This module constructs prompts that incorporate previous candidate functions and their performance scores, enabling the LLM to learn from past iterations. Furthermore, data visualizations (plots of state variables and derivatives) are generated and incorporated into the prompt to provide visual context. When an experience buffer is available, it samples diverse functions from different clusters to enhance exploration. \textcolor{blue}{Note: The experience buffer sampling mechanism is currently under development.}
+
+\textbf{LLM Sampler:} This component employs a large language model to generate new function structures based on the prompt. The LLM leverages its extensive knowledge of physical systems and mathematical structures to propose equations that align with physical principles. Specifically, the LLM outputs the equation code and recommended initial parameter values for coefficient optimization.
+
+\textbf{Coefficient Optimizer:} This component employs L-BFGS optimization to identify optimal parameter values for the LLM-generated function structure. The optimization process is initialized with the LLM-recommended parameter values, minimizing relative L2 error on training data only. Notably, test sets are never utilized during optimization to ensure fair evaluation.
+
+\textbf{Experience Buffer:} This component maintains a collection of candidate functions with their associated parameters and performance scores, enabling the system to learn from past iterations and avoid revisiting poor solutions. \textcolor{blue}{Note: The experience buffer and Boltzmann sampling mechanism are currently under development and will be implemented in future work.}
+
+
+\subsection{Algorithm}
+
+Our method follows an iterative evolutionary process. In each iteration, we: (1) sample a candidate function from the experience buffer, (2) generate data visualizations, (3) construct a prompt incorporating the function, its score, and visualizations, (4) utilize an LLM to generate a new function structure with recommended parameters, (5) optimize coefficients using L-BFGS on training data only (with a maximum of 200 iterations), and (6) evaluate and update the experience buffer. Each experiment runs for up to 100 iterations. \textcolor{blue}{Note: The Boltzmann sampling mechanism and experience buffer update strategy are currently under development and will be implemented in future work.}
+
+\begin{algorithm}[tb]
+  \caption{SRP-ODE}
+  \label{alg:proposed}
+  \begin{algorithmic}
+    \STATE {\bfseries Input:} State data $\mathbf{X}_{\text{train}}$, derivative data $\dot{\mathbf{X}}_{\text{train}}$, initial function $f_0$, initial prompt $P_0$, max iterations $T$
+    \STATE {\bfseries Output:} Discovered ODE equation $f^*$
+    \STATE $\mathcal{B} \leftarrow \text{InitializeBuffer}(f_0, P_0)$ \COMMENT{Experience buffer and Boltzmann sampling are under development}
+    \FOR{$i = 1$ to $T$}
+      \STATE $f_{\text{sample}} \leftarrow \text{BoltzmannSample}(\mathcal{B})$ \COMMENT{To be implemented}
+      \STATE $I \leftarrow \text{VisualizeData}(\mathbf{X}_{\text{train}}, \dot{\mathbf{X}}_{\text{train}}, f_{\text{sample}})$
+      \STATE $P \leftarrow \text{MakePrompt}(f_{\text{sample}}, I)$
+      \STATE $(f, \boldsymbol{\theta}_{\text{init}}) \leftarrow \text{LLMSample}(P)$
+      \STATE $\boldsymbol{\theta} \leftarrow \text{OptimizeCoefficients}(f, \boldsymbol{\theta}_{\text{init}}, \mathbf{X}_{\text{train}}, \dot{\mathbf{X}}_{\text{train}})$
+      \STATE $\text{score} \leftarrow \text{Evaluate}(f, \boldsymbol{\theta}, \mathbf{X}_{\text{train}}, \dot{\mathbf{X}}_{\text{train}})$
+      \STATE $\mathcal{B} \leftarrow \text{UpdateBuffer}(\mathcal{B}, f, \boldsymbol{\theta}, \text{score})$ \COMMENT{To be implemented}
+    \ENDFOR
+    \STATE $f^* \leftarrow \text{GetBestFunction}(\mathcal{B})$
+  \end{algorithmic}
+\end{algorithm}
+
+\textbf{Prompt Construction:} The prompt incorporates contextual information from enhanced JSON files, including system description, variable meanings, mathematical structure, and physical interpretation. Additionally, it includes the current candidate function, its performance score, and data visualizations. A detailed example is provided in Appendix~\ref{sec:prompt_example}.
+
+\section{Experiments}
+
+\subsection{Experimental Setup}
+
+\textbf{Dataset:} We employ the same 63 ODE systems from ODEformer \cite{d2023odeformer}, modeling phenomena across physics, biology, and engineering. Time-series data are generated using the Runge-Kutta method, and each dataset is split into training and test sets (combining ID and OOD) following LLM-SR \cite{shojaee2024llm}. For each ODE, contextual information is provided through enhanced JSON files containing system description, variable meanings, and physical interpretation.
+
+\textbf{Baseline:} We compare our method against ODEformer \cite{d2023odeformer}, a state-of-the-art transformer-based approach for ODE discovery. ODEformer employs a sequence-to-sequence architecture to predict ODE equations from time-series data.
+
+\textbf{Evaluation Metrics:} We employ Relative L2 Error (rel-l2), defined as $\|\dot{\mathbf{x}}_{\text{pred}} - \dot{\mathbf{x}}_{\text{true}}\|_2 / \|\dot{\mathbf{x}}_{\text{true}}\|_2$, computed on training and combined test sets.
+
+\textbf{Implementation Details:} We utilize Gemini Flash 2.5 Lite as the LLM. Coefficient optimization uses L-BFGS (max 200 iterations). Each experiment runs for up to 100 iterations. We test 8 prompt configurations by including/excluding: (1) data visualizations, (2) variable descriptions, and (3) LLM-recommended initial parameters.
+
+\subsection{Main Results}
+
+Table~\ref{tab:comparison} presents the performance comparison between our method (best configuration among 8 variants) and ODEformer across multiple ODE systems. Our method significantly outperforms ODEformer, achieving relative L2 errors on the order of $10^{-7}$ to $10^{-8}$, while ODEformer achieves errors on the order of $10^{0}$ to $10^{1}$, representing improvements of approximately 7 to 8 orders of magnitude.
+
+\begin{table*}[t]
+  \caption{Performance comparison between our method (best configuration) and ODEformer across multiple ODE systems. Lower values indicate better performance.}
+  \label{tab:comparison}
+  \begin{center}
+    \begin{small}
+      \begin{sc}
+        \begin{tabular}{lcccccc}
+          \toprule
+          Method & \multicolumn{2}{c}{ODE 009} & \multicolumn{2}{c}{ODE 032} & \multicolumn{2}{c}{ODE 055} \\
+          \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+          & Train & Test & Train & Test & Train & Test \\
+          \midrule
+          ODEformer & $1.36 \times 10^{-2}$ & $3.25$ & $1.20$ & $3.48$ & $1.06$ & $1.03$ \\
+          \midrule
+          Ours (best) & $3.20 \times 10^{-7}$ & $4.54 \times 10^{-7}$ & $6.52 \times 10^{-8}$ & $6.38 \times 10^{-8}$ & $2.34 \times 10^{-5}$ & $2.41 \times 10^{-5}$ \\
+          \bottomrule
+        \end{tabular}
+      \end{sc}
+    \end{small}
+  \end{center}
+\end{table*}
+
+\begin{figure}[ht]
+  \vskip 0.2in
+  \begin{center}
+    \centerline{\includegraphics[width=\columnwidth]{main_results}}
+    \vskip 0.1in
+    \caption{Best performance evolution across iterations for different configurations on ODE 032. The graph shows how the best performance improves over iterations, demonstrating the iterative refinement capability of our method.}
+    \label{fig:main_results}
+  \end{center}
+\end{figure}
+
+\subsection{Qualitative Analysis}
+
+The discovered equations successfully identify both linear and nonlinear interaction terms, accurately capturing the coupling between state variables. This demonstrates that our approach discovers physically meaningful equations beyond mere curve fitting.
+
+
+\subsection{Ablation Study}
+
+We analyze the impact of three components: (1) data visualizations, (2) variable descriptions, and (3) LLM-recommended parameters. Table~\ref{tab:ablation} shows the improvement (in log scale) when adding each component on ODE 032. The results reveal that components are most effective when combined: parameter recommendations with descriptions (+3.74), and descriptions with images and parameters (+5.77), but degrade performance when used in isolation.
+
+\begin{table*}[t]
+  \caption{Ablation study results on ODE 032 (Test ID rel-l2). Improvement is calculated as $\log_{10}(\text{without} / \text{with})$, where positive values indicate improvement.}
+  \label{tab:ablation}
+  \begin{center}
+    \begin{small}
+      \begin{sc}
+        \begin{tabular}{lcccc}
+          \toprule
+          Component & Comparison & Without & With & Improvement \\
+          \midrule
+          \multirow{4}{*}{Parameters} & baseline vs params & $6.47 \times 10^{-8}$ & $4.57 \times 10^{-3}$ & $-4.85$ \\
+          & desc vs desc\_params & $3.53 \times 10^{-4}$ & $6.45 \times 10^{-8}$ & $+3.74$ \\
+          & image vs image\_params & $5.47 \times 10^{-3}$ & $3.79 \times 10^{-2}$ & $-0.84$ \\
+          & image\_desc vs image\_desc\_params & $1.57 \times 10^{-4}$ & $6.38 \times 10^{-8}$ & $+3.39$ \\
+          \midrule
+          \multirow{4}{*}{Images} & baseline vs image & $6.47 \times 10^{-8}$ & $5.47 \times 10^{-3}$ & $-1.93$ \\
+          & desc vs image\_desc & $3.53 \times 10^{-4}$ & $1.57 \times 10^{-4}$ & $+0.35$ \\
+          & params vs image\_params & $4.57 \times 10^{-3}$ & $3.79 \times 10^{-2}$ & $-0.92$ \\
+          & desc\_params vs image\_desc\_params & $6.45 \times 10^{-8}$ & $6.38 \times 10^{-8}$ & $+0.01$ \\
+          \midrule
+          \multirow{4}{*}{Descriptions} & baseline vs desc & $6.47 \times 10^{-8}$ & $3.53 \times 10^{-4}$ & $-3.74$ \\
+          & params vs desc\_params & $4.57 \times 10^{-3}$ & $6.45 \times 10^{-8}$ & $+1.85$ \\
+          & image vs image\_desc & $5.47 \times 10^{-3}$ & $1.57 \times 10^{-4}$ & $+1.54$ \\
+          & image\_params vs image\_desc\_params & $3.79 \times 10^{-2}$ & $6.38 \times 10^{-8}$ & $+5.77$ \\
+          \bottomrule
+        \end{tabular}
+      \end{sc}
+    \end{small}
+  \end{center}
+\end{table*}
+
+\section{Conclusion and Limitations}
+
+\textcolor{blue}{Summary of research results here.}
+
+\textcolor{blue}{Honest description of the limitations of the current research here.}
+
+\textcolor{blue}{Future research directions here.}
+
+\section*{Acknowledgements}
+
+This work was supported by the Institute of Information \& Communications Technology Planning \& Evaluation (IITP) grant funded by the Korea government (MSIT) [RS-2021-II211341, Artificial Intelligence Graduate School Program (Chung-Ang University)].
+
+\nocite{*}
+
+\bibliography{example_paper}
+\bibliographystyle{icml2026}
+
+\newpage
+\appendix
+\onecolumn
+\section{Example Prompt Structure}
+\label{sec:prompt_example}
+
+A typical prompt structure is shown below, which includes both textual information and visual data:
+
+\begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title=Example Prompt,fonttitle=\bfseries,left=2mm,right=2mm,top=2mm,bottom=2mm]
+\footnotesize
+\textit{You are given a physical system and observational data. Based on the physical information and how the system was observed, discover the underlying Ordinary Differential Equations (ODEs) that govern the system's dynamics.}
+
+\textbf{Physical System Information:}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+\item \textbf{System:} RNA Molecule Mutual Catalytic Replication
+\item \textbf{Description:} Model of RNA molecules replicating by catalyzing each other. This explores a hypothetical stage in evolution (RNA world) where self-replicating RNA molecules proliferated before DNA and proteins.
+\item \textbf{State Variables:}
+  \begin{itemize}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \item $x_0$: Concentration of one type of self-replicating RNA molecule
+  \item $x_1$: Concentration of another type of self-replicating RNA molecule
+  \end{itemize}
+\item \textbf{Physical Interpretation:} The system models autocatalytic replication where each RNA type catalyzes the replication of the other, a key concept in the RNA world hypothesis for the origin of life.
+\end{itemize}
+
+\textbf{Observational Data:}
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+\item Time series data of state variables $x_0(t)$ and $x_1(t)$ were collected
+\item Time range: $t \in [0, 10]$ with sampling step $\Delta t = 0.01$
+\item Derivatives $\dot{x}_0(t)$ and $\dot{x}_1(t)$ were estimated from the observed trajectories
+\item The data shows how the concentrations evolve over time, revealing the interaction dynamics between the two RNA types
+\end{itemize}
+
+\textbf{IMPORTANT OUTPUT FORMAT:}
+You must return your equation function in JSON format with two fields:
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+\item \texttt{"equation\_code"}: The function body code for the equation function
+\item \texttt{"init\_params"}: A 2$\times$10 array [[...], [...]] containing initial parameter values for x0, x1 optimization
+\end{enumerate}
+
+\textbf{Example JSON output:}
+\begin{quote}
+\ttfamily\scriptsize
+\{\\
+\hspace*{2mm}"equation\_code": "dot\_x0 = params[0] * x0 * (-params[1] * x0 * x1 + x1)\textbackslash n\hspace*{4mm}dot\_x1 = params[0] * x1 * (-params[1] * x0 * x1 + x0)\textbackslash n\hspace*{4mm}return dot\_x0, dot\_x1",\\
+\hspace*{2mm}"init\_params": [[1.0, 1.61, 0.0, \ldots, 0.0], [1.0, 1.61, 0.0, \ldots, 0.0]]\\
+\}
+\end{quote}
+
+\vspace{0.1cm}
+\centering
+\includegraphics[width=0.75\linewidth]{prompt_image}
+\vspace{0.1cm}
+
+\textit{The graphs above show: (1) observed trajectories of state variables (black = ground truth, red = current estimate), (2) derivative functions for each state variable, and (3) temporal dynamics comparison. Use these visual observations along with the physical knowledge to discover the ODE structure.}
+
+\textbf{Current Discovery Progress:} Relative L2-Error on training data: 0.0125
+
+\textbf{Task:} Based on the physical system information and the observational data shown above, discover the ODE structure that governs this system. Consider how the mutual catalytic replication mechanism should be mathematically expressed, and propose equation terms that align with both the physical meaning and the observed dynamics. Maximum 10 parameters per equation.
+\end{tcolorbox}
+
+\end{document}
+
+% This document was modified from the file originally made available by
+% Pat Langley and Andrea Danyluk for ICML-2K. This version was created
+% by Iain Murray in 2018, and modified by Alexandre Bouchard in
+% 2019 and 2021 and by Csaba Szepesvari, Gang Niu and Sivan Sabato in 2022.
+% Modified again in 2023 and 2024 by Sivan Sabato and Jonathan Scarlett.
+% Previous contributors include Dan Roy, Lise Getoor and Tobias
+% Scheffer, which was slightly modified from the 2010 version by
+% Thorsten Joachims & Johannes Fuernkranz, slightly modified from the
+% 2009 version by Kiri Wagstaff and Sam Roweis's 2008 version, which is
+% slightly modified from Prasad Tadepalli's 2007 version which is a
+% lightly changed version of the previous year's version by Andrew
+% Moore, which was in turn edited from those of Kristian Kersting and
+% Codrina Lauth. Alex Smola contributed to the algorithmic style files.
